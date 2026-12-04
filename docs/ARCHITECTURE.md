@@ -2,6 +2,29 @@
 
 ## Потоки данных
 
+```mermaid
+flowchart LR
+    UCI[UCI / новые размеченные данные] --> DVC[DVC: подготовка и версии]
+    DVC --> NN[PyTorch MLP]
+    NN --> ONNX[ONNX FP32 / INT8]
+    ONNX --> Gate[Проверка качества]
+    Gate --> S3[Object Storage: реестр]
+    Browser[Frontend] --> Ingress[Traefik TLS]
+    Ingress --> API[FastAPI / ONNX Runtime]
+    S3 --> API
+    API --> Prom[Prometheus]
+    API --> Loki[Alloy / Loki]
+    Prom --> Grafana[Grafana]
+    Loki --> Grafana
+    S3 --> Drift[Evidently / PSI / качество]
+    Drift --> Prom
+    Drift --> Airflow[Airflow: проверка триггеров]
+    Airflow --> Candidate[Обучение и quality gate]
+    Candidate --> S3
+    Prom --> Alerts[Alertmanager]
+    Loki --> Alerts
+```
+
 1. `data.py` загружает UCI и валидирует 23 числовых признака, исключает ID. `target`: 0 — без дефолта, 1 — дефолт. Нет imputation в модели: входы должны быть конечными. Train, validation, test и current делятся со стратификацией по target. Строки с совпадающими 23 признаками входят в одну группу разбиения. На UCI все шесть попарных пересечений групп равны нулю. `reference.csv` — подвыборка train для data drift. Нормализация (mean/std) вычисляется только на train и включена в граф модели, чтобы ONNX и PyTorch получали одинаковые сырые данные.
 2. MLP: 23→64→32→1 (v1), 23→96→48→1 (v2), ReLU, dropout 0.1, BCEWithLogitsLoss, AdamW. Сохраняется лучшая по validation ROC-AUC эпоха. Sigmoid преобразует логит в вероятность. Benchmark на независимом test. ONNX FP32 и INT8 оцениваются на validation и test. Приёмка конвертации использует validation, независимый test используется для отчётных метрик. `serving_file` выбирает INT8, если он компактнее FP32 и прошел проверку; иначе FP32.
 3. FastAPI загружает артефакты версий из S3 или локального каталога, в зависимости от URI реестра. Реестр обновляется атомарно внутри процесса (manifest+модели). При ошибке загрузки сохраняется предыдущая конфигурация и логируется событие. Один worker на pod; HPA масштабирует pods, Prometheus агрегирует metrics. В production S3 bucket должен быть доступен, а версии не должны перезаписываться. Docker образ содержит initial ONNX artifacts для локального запуска; cloud registry является источником истины.
@@ -45,6 +68,8 @@ s3://bucket/credit/
 
 `manifest.json`: `{ "champion": "v1", "challenger": "v2", "challenger_percent": 0 }`. При оценке сохраняется `last_evaluated_sha256`. Кандидат публикуется после quality gate, потом изменяется pointer manifest. Для предотвращения перезаписи во время эксперимента retrain пропускает активный A/B. Airflow ограничивает один active run. Manual promotion выполняется при остановленном DAG, так как полноценный distributed compare-and-swap для manifest не реализован.
 
+Переобучение требует нового snapshot с фактическими исходами. Его запускает сигнал дрифта данных, деградации качества или concept drift либо накопление 1 000 размеченных строк. На фиксированной validation и recent holdout допустимы снижение ROC-AUC и рост Brier score до 0,02. Кандидат также проходит проверку ONNX и после публикации получает 0% трафика до ручного запуска A/B.
+
 ## Observability
 
 | Слой | Метрики / логи |
@@ -53,6 +78,8 @@ s3://bucket/credit/
 | K8s | kube-state-metrics, kubelet/cAdvisor, node exporter; CPU, RAM, restarts, replicas |
 | Drift job | Evidently, PSI, current AUC/Brier и их изменения, proxy concept drift, label availability, timestamp Pushgateway |
 | Logs | Alloy читает stdout pods namespace credit, Loki хранит 7 дней, Grafana logs panel, Loki ruler alerts |
+
+Дрифт данных фиксируется, когда Evidently отмечает изменение как минимум 30% признаков. При расчёте через PSI порог по отдельному признаку составляет 0,2. Деградация качества фиксируется при снижении ROC-AUC более чем на 0,05 или росте Brier score более чем на 0,03 относительно validation. Для расчёта в каждом окне нужно не менее 100 размеченных записей и 20 записей каждого класса. Сигнал concept drift проверяет пять диапазонов прогнозного риска и срабатывает при изменении доли дефолтов более чем на 15 процентных пунктов в диапазоне с минимум 30 наблюдениями в каждом окне.
 
 Мониторинг качества требует labels после горизонта дефолта. Не приравнивать изменение входных распределений к concept drift. Выбранный сигнал по score bins является приближением; дополнительно нужны cohort analysis и проверка conditional relationship. A/B следует оценивать на зрелых labels, не смешивать версии, учитывать confidence intervals, повторных клиентов, class imbalance, fairness и selection bias.
 

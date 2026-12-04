@@ -23,7 +23,7 @@
 | Terraform | PASSED | `fmt -check -recursive`, `init -backend=false` и `validate` для 3 root-конфигураций и 4 модулей. Provider Yandex Cloud v0.259.0. | Проверка использует локальную схему provider. |
 | Yandex Cloud plan | BLOCKED | Для проверки подготовлены конфигурации bootstrap, staging и production. | Яндекс запросил подтверждение входа в CLI. |
 | Terraform apply и cloud deploy | SKIPPED | Staging, мониторинг развёртывания и production в Yandex Cloud пропущены. | Облаку нужен привязанный платёжный аккаунт. GitHub workflow требует `ENABLE_DEPLOY=true` и ручной параметр `deploy_cloud=true`. |
-| Документация | PASSED | README, ARCHITECTURE, BENCHMARK, RUNBOOK, VALIDATION и фактические скриншоты, включая [GitHub Actions](screenshots/github-actions.png). | Доказательства перечислены в README. |
+| Документация | PASSED | README, схема и контракты системы, руководство по запуску и развёртыванию, бенчмарки и отчёт проверки. | [Скриншоты проверок](#скриншоты) |
 
 ## Данные и артефакты
 
@@ -31,6 +31,15 @@
 - Параметры разбиения и эпохи фиксируются в DVC, параметры обучения и история записаны в `models/serving/versions/v1/` и `v2/`. Весовые файлы, ONNX и CSV восстанавливаются из DVC-кэша или повторным запуском pipeline. [DVC lock](../dvc.lock) · [Сравнение SHA-256](../reports/dvc_reproducibility.txt)
 - Сырые замеры доступны в [результатах Apple M1 Pro](../reports/benchmark.json), [результатах RunPod](../reports/benchmark_runpod.json) и [http_load.json](../reports/http_load.json). Метрики PyTorch и ONNX на независимом test и production-конфигурация приведены в [отчёте benchmark](BENCHMARK.md).
 - Фактические проверки HTTP и инфраструктуры собраны в [результатах Compose](../reports/compose_validation.json), [Terraform](../reports/terraform_validation.txt) и [тестах](../reports/tests.txt).
+
+## Скриншоты
+
+| Проверка | Скриншоты |
+|---|---|
+| Сервис | [Веб-интерфейс](screenshots/frontend.png), [запрос в Swagger](screenshots/swagger-prediction.png), [Docker Compose](screenshots/docker-compose.png) |
+| Инфраструктура | [Terraform validate](screenshots/terraform-validate.png), [Pod в Kind](screenshots/kubernetes-pods.png) |
+| Мониторинг | [Evidently](screenshots/evidently-drift.png), [Prometheus](screenshots/prometheus-targets.png), [Grafana](screenshots/grafana-dashboard.png), [Loki](screenshots/loki-logs.png) |
+| Автоматизация | [Airflow DAG](screenshots/airflow-dag.png), [выполнение DAG](screenshots/airflow-dag-run.png), [GitHub Actions](screenshots/github-actions.png) |
 
 ## Исправленные ошибки
 
