@@ -1,5 +1,9 @@
 FROM pytorch/pytorch:2.10.0-cuda12.8-cudnn9-runtime
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv --system-site-packages /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 COPY requirements-serving.txt requirements-training.txt ./
 RUN pip install --no-cache-dir -r requirements-training.txt && pip uninstall -y onnxruntime && pip install --no-cache-dir onnxruntime-gpu==1.20.2
 COPY credit_scoring ./credit_scoring
