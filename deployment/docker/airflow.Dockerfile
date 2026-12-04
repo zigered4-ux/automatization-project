@@ -1,6 +1,9 @@
 FROM apache/airflow:slim-3.4.0-python3.12
 USER root
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+# Let APT select the newest OpenSSL packages from DHI or Debian Security.
+RUN printf '%s\n' 'Package: libssl3t64 openssl openssl-provider-legacy' \
+    'Pin: origin "dhi.io"' 'Pin-Priority: 500' > /etc/apt/preferences.d/credit-openssl \
+    && apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 # DHI's status fragments describe the base layer before the apt upgrade.
 RUN python - <<'PY'
 from pathlib import Path

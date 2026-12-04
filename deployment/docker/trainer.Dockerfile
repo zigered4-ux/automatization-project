@@ -7,7 +7,8 @@ RUN pip install --no-cache-dir torch==2.10.0 --index-url https://download.pytorc
     && pip install --no-cache-dir -r requirements-training.txt && pip uninstall -y setuptools
 
 FROM python:3.11-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends git libzstd1 \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git libzstd1 libssl3t64 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/* && python -m pip uninstall -y setuptools \
     && groupadd -g 10001 app && useradd -u 10001 -g app -m app
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
