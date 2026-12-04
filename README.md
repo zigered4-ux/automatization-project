@@ -225,11 +225,11 @@ CHECK_MONITORING=1 bash scripts/ci/deploy.sh staging
 
 ### 5.3 CI/CD
 
-Запушить репозиторий в GitHub с веткой main. PR запускает unit tests, integration tests, Terraform validate, рендер Kustomize, DVC pipeline, сборку, smoke и сканирование. На main публикуются образы с SHA commit; `deploy-staging` автоматически выполняет rollout и smoke, `deploy-production` зависит от успешного staging. Создать GitHub environments `staging`/`production`, при необходимости required reviewers для production.
+PR в `main` запускает тесты, Terraform validate, рендер Kustomize, DVC pipeline, сборку, smoke и сканирование. Успешная проверка `main` публикует образы в GHCR с тегом SHA коммита. Для облачного деплоя используется ручной запуск workflow с `deploy_cloud=true`. Production запускается после успешного staging. [GitHub Actions](https://github.com/zigered4-ux/automatization-project/actions/workflows/ci-cd.yml)
 
 Настройки репозитория:
 
-- Repository variable `ENABLE_DEPLOY=true` только после создания кластеров и secrets; без нее сборка и тесты доступны, cloud deploy отключен.
+- `ENABLE_DEPLOY=true` и ручной параметр `deploy_cloud=true` требуются для облачного деплоя. Публикация DVC в настроенный удалённый backend также требует ручного запуска с `deploy_cloud=true`.
 - Для каждого environment variables `STORAGE_URI`, `INGRESS_HOST`; secrets `KUBECONFIG_B64` (base64 kubeconfig с ограниченными правами), `API_KEY`.
 - Self-hosted runner с label `credit-deploy`, доступом к API cluster из `admin_cidrs`, kubectl, curl, python3. Не запускайте непроверенный PR на этом runner. Если kubeconfig использует `yc` exec auth, runner должен иметь YC CLI и подходящую авторизацию; предпочтительны краткоживущие credentials.
 - Опционально repo variable `DVC_REMOTE_URL`; secrets `DVC_ACCESS_KEY_ID`, `DVC_SECRET_ACCESS_KEY`.
@@ -326,7 +326,7 @@ INT8 уменьшил размер ONNX на 39.0% для v1 и на 54.8% дл�
 - [Регистрация Airflow DAG в CLI](docs/screenshots/airflow-dag.png)
 - [Выполнение Airflow DAG и quality gate](docs/screenshots/airflow-dag-run.png)
 
-Для запуска GitHub Actions и подтверждения публикации в GHCR требуется назначенный репозиторий. Trivy прошёл на backend, frontend и trainer. На Airflow блокирующий порог сохраняется из-за срабатываний в отчёте, включая расхождения с установленными версиями пакетов. Для CUDA-замеров и облачного плана требуется целевой стенд. [Сводка блокирующих проверок](docs/VALIDATION.md)
+Для CUDA-замеров и облачного плана требуется целевой стенд с NVIDIA и доступом к Yandex Cloud. Статусы GitHub Actions, GHCR и сканирования образов собраны в итоговом отчёте. [Итоговая проверка](docs/VALIDATION.md)
 
 ## Источники
 
