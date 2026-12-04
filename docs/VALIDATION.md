@@ -1,15 +1,15 @@
 # Итоговая проверка проекта
 
-Основной прогон выполнен 3 декабря 2026 года. Повторная проверка Airflow и CI выполнена 4 декабря. Стенд — MacBook Pro Apple M1 Pro, macOS 14.5, Docker Desktop 28.3.2, локальный Kind с Kubernetes 1.32.2. Для обучения, экспорта, замеров и проверок использовались реальные артефакты UCI. Синтетические данные использовались в автоматических тестах.
+Основной прогон выполнен 3 декабря 2026 года. Повторная проверка Airflow, CI и замеры CUDA выполнены 4 декабря. Локальный стенд — MacBook Pro Apple M1 Pro, macOS 14.5, Docker Desktop 28.3.2, локальный Kind с Kubernetes 1.32.2. Для CUDA использован Pod RunPod с NVIDIA A40. Для обучения, экспорта, замеров и проверок использовались реальные артефакты UCI. Синтетические данные использовались в автоматических тестах.
 
 | Проверка | Статус | Результат | Ограничения |
 |---|---|---|---|
 | Обучение UCI | PASSED | Две MLP по 20 эпох, все 30 000 строк. Повторный `dvc repro --force prepare train export` дал те же SHA-256 для 24 файлов. | Битовая идентичность подтверждена в том же окружении. |
 | ONNX | PASSED | Обе версии прошли ONNX checker и проверку FP32 с PyTorch. Max Δ вероятности ≤2.38e-07. | ONNX Runtime CPU. |
 | Quantization | PASSED | Обе версии прошли validation gate. INT8 уменьшил размер v1 на 39.0%, v2 на 54.8%. | Max Δ вероятности v2 на независимом test составил 0.07748. |
-| CPU benchmark | PASSED | 18 комбинаций PyTorch FP32, ONNX FP32, ONNX INT8, batch 1/32/256, threads 1/2. | Один физический CPU. |
+| CPU benchmark | PASSED | По 18 комбинаций PyTorch FP32, ONNX FP32 и ONNX INT8 на Apple M1 Pro и Intel Xeon Gold 6342 в RunPod, batch 1/32/256, threads 1/2. | Два стенда. |
 | GPU benchmark, PyTorch MPS | PASSED | 3 замера на Apple GPU, синхронизация Metal и возврат результата на CPU входят в latency. | Показатели относятся к MPS и этому компьютеру. |
-| GPU benchmark, CUDA и ONNX | BLOCKED | CUDA недоступна. CoreML на этом хосте допускает исполнение части графа на CPU. | Нужен CUDA-стенд с NVIDIA GPU. |
+| GPU benchmark, CUDA и ONNX | PASSED | Шесть замеров PyTorch FP32 и ONNX FP32 на NVIDIA A40, batch 1/32/256. У ONNX проверено исполнение через CUDA с отключённым CPU fallback. [JSON](../reports/benchmark_runpod.json) · [CSV](../reports/benchmark_runpod.csv) | Один тип NVIDIA GPU, время включает передачу данных. |
 | Docker Compose | PASSED | Собраны backend, frontend, trainer и Airflow. Проверены frontend, Swagger, API и ответы 200/401/422. A/B 497/503 по 1 000 ключам. HTTP нагрузка 600/600. | Docker Desktop, один процесс API. |
 | Kubernetes | PASSED | Оба overlay прошли строгую серверную проверку. Frontend откатился на предыдущую ревизию до 2/2 готовых реплик. Проверены TLS Ingress и CPU-метрики HPA. | Проверка изоляции трафика требует CNI с поддержкой NetworkPolicy. |
 | Monitoring | PASSED | Два активных targets API, Grafana, записи Loki, тестовый алерт в Alertmanager и отчёт Evidently. | Алерт проверен локально. |
@@ -21,15 +21,15 @@
 | DVC в trainer | PASSED | Полный pipeline из оригинального UCI и повтор train/export/benchmark на итоговых зависимостях в Linux-контейнере. | Модели PyTorch, ONNX FP32 и INT8 дополнительно проверены в контейнере. |
 | Автоматические тесты | PASSED | 12 тестов. Дополнительно `compileall`, `node --check`, `bash -n`, `actionlint`. | `pytest` сообщает предупреждения о совместимости TestClient с httpx и устаревшем TorchScript-экспорте. |
 | Terraform | PASSED | `fmt -check -recursive`, `init -backend=false` и `validate` для 3 root-конфигураций и 4 модулей. Provider Yandex Cloud v0.259.0. | Проверка использует локальную схему provider. |
-| Yandex Cloud plan | BLOCKED | Для `terraform plan` нужны credentials и значения реальной среды. | Недоступны в текущем окружении. |
-| Terraform apply и cloud deploy | SKIPPED | Для проверки доступен локальный стенд. Staging, мониторинг развёртывания и production в Yandex Cloud пропущены. | Для запуска нужны облачное окружение, `ENABLE_DEPLOY=true` и ручной параметр `deploy_cloud=true`. |
+| Yandex Cloud plan | BLOCKED | Для проверки подготовлены конфигурации bootstrap, staging и production. | Яндекс запросил подтверждение входа в CLI. |
+| Terraform apply и cloud deploy | SKIPPED | Staging, мониторинг развёртывания и production в Yandex Cloud пропущены. | Облаку нужен привязанный платёжный аккаунт. GitHub workflow требует `ENABLE_DEPLOY=true` и ручной параметр `deploy_cloud=true`. |
 | Документация | PASSED | README, ARCHITECTURE, BENCHMARK, RUNBOOK, VALIDATION и фактические скриншоты, включая [GitHub Actions](screenshots/github-actions.png). | Доказательства перечислены в README. |
 
 ## Данные и артефакты
 
 - Оригинальный архив расположен в `data/raw/default-credit-card-clients.zip` в рабочей копии. SHA-256 XLS записан в отчёте. Попарные пересечения признаков между train, validation, test и current равны нулю. Нормализация каждой модели совпала с расчётом по train. [Аудит данных и метрики](../reports/uci_evaluation.json)
 - Параметры разбиения и эпохи фиксируются в DVC, параметры обучения и история записаны в `models/serving/versions/v1/` и `v2/`. Весовые файлы, ONNX и CSV восстанавливаются из DVC-кэша или повторным запуском pipeline. [DVC lock](../dvc.lock) · [Сравнение SHA-256](../reports/dvc_reproducibility.txt)
-- Сырые замеры доступны в [benchmark.json](../reports/benchmark.json), [benchmark.csv](../reports/benchmark.csv) и [http_load.json](../reports/http_load.json). Метрики PyTorch и ONNX на независимом test и production-конфигурация приведены в [отчёте benchmark](BENCHMARK.md).
+- Сырые замеры доступны в [результатах Apple M1 Pro](../reports/benchmark.json), [результатах RunPod](../reports/benchmark_runpod.json) и [http_load.json](../reports/http_load.json). Метрики PyTorch и ONNX на независимом test и production-конфигурация приведены в [отчёте benchmark](BENCHMARK.md).
 - Фактические проверки HTTP и инфраструктуры собраны в [результатах Compose](../reports/compose_validation.json), [Terraform](../reports/terraform_validation.txt) и [тестах](../reports/tests.txt).
 
 ## Исправленные ошибки
@@ -47,6 +47,7 @@
 - Уровень логирования Airflow скорректирован для двух команд CI, читающих JSON. Установка Helm ожидает миграцию базы до проверки готовности scheduler и DAG processor.
 - Образ Airflow включает StatsD для метрик Helm. Таймаут запроса worker к Execution API увеличен до 60 с после того, как первый запрос на локальном стенде занял около 40 с. [Параметр Airflow](https://airflow.apache.org/docs/apache-airflow/stable/configurations-ref.html#execution-api-timeout)
 - Backend, trainer и Airflow получили обновление OpenSSL 3.5.10 из Debian Security. [Бюллетень DSA-6682-1](https://security-tracker.debian.org/tracker/DSA-6682-1)
+- Для GPU-образа зафиксирован ONNX Runtime GPU 1.20.2, доступный для Linux AMD64. С этой версией выполнены все шесть CUDA-замеров. [Пакет PyPI](https://pypi.org/project/onnxruntime-gpu/1.20.2/)
 
 ## Изменённые файлы
 

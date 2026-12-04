@@ -309,7 +309,7 @@ kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-alertmanager 9
 
 INT8 уменьшил размер ONNX на 39.0% для v1 и на 54.8% для v2. На test максимальное отклонение вероятности v2 достигло 0.07748. Полные метрики, включая Precision и Recall, сохранены в [отчёте эксперимента](reports/uci_evaluation.json).
 
-На Apple M1 Pro выполнено 18 CPU-замеров и 3 замера PyTorch на GPU через Metal. Для интерактивного production API стартовый вариант — ONNX FP32 на CPU с одним потоком и тремя репликами. Действующие requests — 250m CPU и 128 MiB RAM, limits — 1 CPU и 512 MiB. Масштабирование использует целевую загрузку CPU 70%. Результаты привязаны к одному компьютеру. CUDA и ONNX GPU требуют NVIDIA-стенда. [Таблица замеров и обоснование](docs/BENCHMARK.md)
+На Apple M1 Pro выполнено 18 CPU-замеров и 3 замера PyTorch на GPU через Metal. На RunPod получены 18 CPU-замеров и 6 CUDA-замеров PyTorch и ONNX на NVIDIA A40. При batch 1 p95 ONNX FP32 составил 0.1131 мс на A40 и 0.0132 мс на CPU того же стенда. Для интерактивного production API стартовый вариант — ONNX FP32 на CPU с одним потоком и тремя репликами. Действующие requests — 250m CPU и 128 MiB RAM, limits — 1 CPU и 512 MiB. Масштабирование использует целевую загрузку CPU 70%. [Таблица замеров и обоснование](docs/BENCHMARK.md)
 
 Локально прошли 12 тестов, Compose отправил 600 из 600 запросов без ошибок при concurrency 1/8/32. A/B распределил 1 000 ключей между v1 и v2 в пропорции 497/503. Terraform прошёл локальную валидацию семи конфигураций. В Kind проверены оба Kustomize overlay. [Результаты и ограничения стенда](docs/VALIDATION.md) · [Runbook](docs/RUNBOOK.md)
 
@@ -329,7 +329,7 @@ INT8 уменьшил размер ONNX на 39.0% для v1 и на 54.8% дл�
 - [Выполнение Airflow DAG и quality gate](docs/screenshots/airflow-dag-run.png)
 - [Успешный прогон GitHub Actions](docs/screenshots/github-actions.png)
 
-Для CUDA-замеров нужен стенд с NVIDIA GPU. Для `terraform plan` и облачного развёртывания нужен доступ к Yandex Cloud. Статусы GitHub Actions, GHCR и сканирования образов собраны в итоговом отчёте. [Итоговая проверка](docs/VALIDATION.md)
+Для `terraform plan` нужен доступ к Yandex Cloud через CLI. Облачное развёртывание требует привязанного платёжного аккаунта. Статусы GitHub Actions, GHCR и сканирования образов собраны в итоговом отчёте. [Итоговая проверка](docs/VALIDATION.md)
 
 ## Источники
 

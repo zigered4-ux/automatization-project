@@ -1,7 +1,7 @@
 FROM pytorch/pytorch:2.10.0-cuda12.8-cudnn9-runtime
 WORKDIR /app
 COPY requirements-serving.txt requirements-training.txt ./
-RUN pip install --no-cache-dir -r requirements-training.txt && pip uninstall -y onnxruntime && pip install --no-cache-dir onnxruntime-gpu==1.20.1
+RUN pip install --no-cache-dir -r requirements-training.txt && pip uninstall -y onnxruntime && pip install --no-cache-dir onnxruntime-gpu==1.20.2
 COPY credit_scoring ./credit_scoring
 COPY models/serving ./models/serving
 COPY data/processed/test.csv ./data/processed/test.csv
