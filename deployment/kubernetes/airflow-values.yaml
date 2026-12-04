@@ -1,6 +1,9 @@
 executor: LocalExecutor
 airflowVersion: "3.4.0"
 defaultAirflowTag: "3.4.0"
+config:
+  workers:
+    execution_api_timeout: 60
 # Demo metadata DB; use external managed PostgreSQL for real deployment.
 postgresql:
   enabled: true
