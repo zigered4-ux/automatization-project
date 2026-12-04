@@ -114,8 +114,9 @@ jobs:
           AIRFLOW_IMAGE: ${{ steps.images.outputs.airflow }}
         run: |
           docker run --rm "$TRAINER_IMAGE" sh -ec 'git init -q && dvc status'
-          docker run --rm -e AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT=90 "$AIRFLOW_IMAGE" bash -euo pipefail -c '
+          docker run --rm -e AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT=90 -e AIRFLOW__METRICS__STATSD_ON=true "$AIRFLOW_IMAGE" bash -euo pipefail -c '
             airflow db migrate
+            python -c "from airflow.executors.executor_loader import ExecutorLoader; ExecutorLoader.init_executors()"
             export AIRFLOW__LOGGING__LOGGING_LEVEL=ERROR
             airflow dags list --local -o json | python -c "import json, sys; assert any(d[\"dag_id\"] == \"credit_scoring_retraining\" for d in json.load(sys.stdin))"
             airflow dags list-import-errors --local -o json | python -c "import json, sys; assert json.load(sys.stdin) == []"'
