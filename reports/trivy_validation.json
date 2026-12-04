@@ -6,52 +6,86 @@
     "findings": 0
   },
   "backend": {
-    "image": "credit-final-backend:final",
+    "image": "credit-final-backend:openssl",
+    "image_id": "sha256:13df103fd4a31b8dfa28b4d159e489a8cf358f2eb2cb51eda02691ecaf067107",
+    "architecture": "arm64",
     "status": "PASSED",
     "fixable_high_critical_findings": 0,
     "unique_advisories": 0,
-    "packages": {},
-    "scanner_version": "0.64.1"
+    "scanner_version": "0.77.0",
+    "vulnerability_db_updated_at": "2026-12-04T13:10:37.247877461Z",
+    "openssl_packages": {
+      "libssl3t64": "3.5.10-1~deb13u1",
+      "openssl": "3.5.10-1~deb13u1",
+      "openssl-provider-legacy": "3.5.10-1~deb13u1"
+    }
   },
   "frontend": {
     "image": "credit-final-frontend:secure",
+    "image_id": "sha256:531d51fdf7c680805d343232fa24020235bac84ea3adcdbd87ab9ad9d48ef697",
+    "architecture": "arm64",
     "status": "PASSED",
     "fixable_high_critical_findings": 0,
     "unique_advisories": 0,
-    "packages": {},
-    "scanner_version": "0.64.1"
+    "scanner_version": "0.77.0",
+    "vulnerability_db_updated_at": "2026-12-04T13:10:37.247877461Z"
   },
   "trainer": {
-    "image": "credit-final-trainer:secure",
+    "image": "credit-final-trainer:openssl",
+    "image_id": "sha256:8297de83ff961cb25cbe638551bcc016c7f93f2595a24ee0503ff2f29df5065e",
+    "architecture": "arm64",
     "status": "PASSED",
     "fixable_high_critical_findings": 0,
     "unique_advisories": 0,
-    "packages": {},
-    "scanner_version": "0.64.1"
+    "scanner_version": "0.77.0",
+    "vulnerability_db_updated_at": "2026-12-04T13:10:37.247877461Z",
+    "openssl_packages": {
+      "libssl3t64": "3.5.10-1~deb13u1",
+      "openssl": "3.5.10-1~deb13u1",
+      "openssl-provider-legacy": "3.5.10-1~deb13u1"
+    }
   },
   "airflow": {
-    "image": "credit-final-airflow:security-hotfix",
-    "status": "FAILED",
-    "fixable_high_critical_findings": 85,
-    "unique_advisories": 84,
-    "packages": {
-      "libzstd1": 1,
-      "linux-libc-dev": 77,
-      "zlib1g": 1,
-      "zlib1g-dev": 1,
-      "msgpack": 2,
-      "setuptools": 1,
-      "urllib3": 2
-    },
-    "inventory_check": {
-      "linux-libc-dev": "6.12.118-1+deb13u0+dhi0",
-      "libzstd1": "1.5.7+dfsg-1+deb13u1+dhi0",
-      "libpcre2-8-0": "10.46-1~deb13u3+dhi0",
-      "urllib3": "2.8.0",
-      "msgpack": "1.2.4",
-      "dnspython": "2.9.2"
-    },
+    "image": "credit-final-airflow:openssl",
+    "image_id": "sha256:e77a0fe5425b87bd495a00415ff6f369c83e16df6bab888ccaa1d48d1bda47dc",
+    "architecture": "arm64",
+    "status": "PASSED",
+    "fixable_high_critical_findings": 0,
+    "unique_advisories": 0,
     "scanner_version": "0.77.0",
-    "workflow_scan_exit_code_on_findings": 1
+    "vulnerability_db_updated_at": "2026-12-04T13:10:37.247877461Z",
+    "openssl_packages": {
+      "libssl3t64": "3.5.10-1~deb13u1",
+      "openssl": "3.5.10-1~deb13u1",
+      "openssl-provider-legacy": "3.5.10-1~deb13u1"
+    },
+    "inventory": {
+      "debian": 207,
+      "python": 181
+    },
+    "previous_scan": {
+      "image": "credit-final-airflow:security-hotfix",
+      "fixable_high_critical_findings": 85,
+      "unique_advisories": 84,
+      "packages": {
+        "libzstd1": 1,
+        "linux-libc-dev": 77,
+        "zlib1g": 1,
+        "zlib1g-dev": 1,
+        "msgpack": 2,
+        "setuptools": 1,
+        "urllib3": 2
+      }
+    }
+  },
+  "hosted_ci": {
+    "run_url": "https://github.com/zigered4-ux/automatization-project/actions/runs/47372885550",
+    "status": "PASSED",
+    "architecture": "amd64",
+    "scanner_version": "0.77.0",
+    "image_vulnerability_gate_passed": true,
+    "repository_secret_scan_passed": true,
+    "iac_high_critical_findings": 0,
+    "fixable_high_critical_findings_per_image": 0
   }
 }

@@ -1,6 +1,6 @@
 # Итоговая проверка проекта
 
-Дата прогона — 3 декабря 2026 года. Стенд — MacBook Pro Apple M1 Pro, macOS 14.5, Docker Desktop 28.3.2, локальный Kind с Kubernetes 1.32.2. Для обучения, экспорта, замеров и проверок использовались реальные артефакты UCI. Синтетические данные использовались в автоматических тестах.
+Основной прогон выполнен 3 декабря 2026 года. Повторная проверка Airflow и CI выполнена 4 декабря. Стенд — MacBook Pro Apple M1 Pro, macOS 14.5, Docker Desktop 28.3.2, локальный Kind с Kubernetes 1.32.2. Для обучения, экспорта, замеров и проверок использовались реальные артефакты UCI. Синтетические данные использовались в автоматических тестах.
 
 | Проверка | Статус | Результат | Ограничения |
 |---|---|---|---|
@@ -14,16 +14,16 @@
 | Kubernetes | PASSED | Оба overlay прошли строгую серверную проверку. Frontend откатился на предыдущую ревизию до 2/2 готовых реплик. Проверены TLS Ingress и CPU-метрики HPA. | Проверка изоляции трафика требует CNI с поддержкой NetworkPolicy. |
 | Monitoring | PASSED | Два активных targets API, Grafana, записи Loki, тестовый алерт в Alertmanager и отчёт Evidently. | Алерт проверен локально. |
 | Переобучение и gate | PASSED | Кандидат после 20 эпох опубликован с долей 0%, повторный запуск пропустил тот же snapshot. Слабый кандидат отклонён. | Оба сценария прошли через CLI lifecycle на UCI. |
-| Airflow | PASSED | DAG импортирован без ошибок в Airflow 3.4.0. В Airflow 3.1.8 `dags test` в Kind создал pod через KubernetesPodOperator, принял кандидата и опубликовал его в локальном S3. | Выполнение по расписанию с новым Helm-релизом не подтверждено. |
-| CI/CD на GitHub | BLOCKED | `actionlint` и локальные проверки прошли. У проекта нет remote и целевого GitHub-репозитория. | Ожидается назначение репозитория для hosted run и GHCR. |
-| Trivy исходников и IaC | PASSED | Скан не обнаружил секретов и находок IaC HIGH/CRITICAL после исправлений. | Результаты сканирования образов приведены отдельно. |
-| Trivy образов | FAILED | Backend, frontend и trainer прошли порог с 0 исправимых HIGH/CRITICAL. Финальный Airflow дал 85 срабатываний по 84 идентификаторам. | У части записей Trivy показал версии ниже фактически установленных в DHI-образе. Блокирующий порог сохранён. |
+| Airflow | PASSED | Airflow 3.4.0 и Helm chart 1.22.0 в Kind. DAG по расписанию завершился после штатного повтора. Контрольный запуск обновлённого образа прошёл с первой попытки. Ручной прогон на 3.1.8 опубликовал кандидата в локальном S3. | В двух прогонах на 3.4.0 задача пропустила повторное обучение по уже обработанным данным. |
+| CI/CD на GitHub | PASSED | Тесты, DVC на UCI, ONNX, Terraform, Kind, сборка, smoke и Trivy завершились успешно. Для четырёх образов сверены дайджесты напрямую в GHCR без авторизации. [Прогон](https://github.com/zigered4-ux/automatization-project/actions/runs/47372885550) · [GHCR](../reports/github_actions.json) | Staging и production пропущены. |
+| Trivy исходников и IaC | PASSED | 0 секретов и 0 находок IaC HIGH/CRITICAL локально и в GitHub. | В GitHub отчёт IaC доступен в артефактах прогона. |
+| Trivy образов | PASSED | Backend, frontend, trainer и Airflow прошли Trivy 0.77.0 с 0 исправимых HIGH/CRITICAL. | Linux ARM64 локально, Linux AMD64 в GitHub Actions. |
 | DVC в trainer | PASSED | Полный pipeline из оригинального UCI и повтор train/export/benchmark на итоговых зависимостях в Linux-контейнере. | Модели PyTorch, ONNX FP32 и INT8 дополнительно проверены в контейнере. |
 | Автоматические тесты | PASSED | 12 тестов. Дополнительно `compileall`, `node --check`, `bash -n`, `actionlint`. | `pytest` сообщает предупреждения о совместимости TestClient с httpx и устаревшем TorchScript-экспорте. |
 | Terraform | PASSED | `fmt -check -recursive`, `init -backend=false` и `validate` для 3 root-конфигураций и 4 модулей. Provider Yandex Cloud v0.259.0. | Проверка использует локальную схему provider. |
 | Yandex Cloud plan | BLOCKED | Для `terraform plan` нужны credentials и значения реальной среды. | Недоступны в текущем окружении. |
-| Terraform apply и cloud deploy | SKIPPED | Облачное развертывание требует согласованного окружения и разрешения. | `ENABLE_DEPLOY=true` требуется только для включения job развёртывания. |
-| Документация | PASSED | README, ARCHITECTURE, BENCHMARK, RUNBOOK, VALIDATION и фактические скриншоты. | Доступные доказательства перечислены в README. |
+| Terraform apply и cloud deploy | SKIPPED | Для проверки доступен локальный стенд. Staging, мониторинг развёртывания и production в Yandex Cloud пропущены. | Для запуска нужны облачное окружение, `ENABLE_DEPLOY=true` и ручной параметр `deploy_cloud=true`. |
+| Документация | PASSED | README, ARCHITECTURE, BENCHMARK, RUNBOOK, VALIDATION и фактические скриншоты, включая [GitHub Actions](screenshots/github-actions.png). | Доказательства перечислены в README. |
 
 ## Данные и артефакты
 
@@ -44,6 +44,9 @@
 - Добавлен `USER` для Compose trainer. DVC мог завершаться ошибкой `getpwuid` при запуске с UID хоста, которого нет в `/etc/passwd` контейнера. В Grafana для долей задан диапазон 0–100%.
 - Исправлены формат Terraform и deprecated CIDR-аргумент кластера. Обновлены Kubernetes security contexts и non-root пользователи контейнеров.
 - GitHub workflow теперь отдельно проверяет ONNX, выполняет строгую проверку манифестов через Kind, собирает Airflow и проверяет импорт DAG. Проверка Prometheus выполняется под тем же rollback trap, что rollout и smoke.
+- Уровень логирования Airflow скорректирован для двух команд CI, читающих JSON. Установка Helm ожидает миграцию базы до проверки готовности scheduler и DAG processor.
+- Образ Airflow включает StatsD для метрик Helm. Таймаут запроса worker к Execution API увеличен до 60 с после того, как первый запрос на локальном стенде занял около 40 с. [Параметр Airflow](https://airflow.apache.org/docs/apache-airflow/stable/configurations-ref.html#execution-api-timeout)
+- Backend, trainer и Airflow получили обновление OpenSSL 3.5.10 из Debian Security. [Бюллетень DSA-6682-1](https://security-tracker.debian.org/tracker/DSA-6682-1)
 
 ## Изменённые файлы
 
@@ -57,7 +60,7 @@
 - Оба overlay и CRD мониторинга прошли серверную валидацию. API ответил через Traefik по TLS с локальным сертификатом. Metrics Server передал CPU-метрики HPA. У frontend выполнены rollout и откат на предыдущую ревизию. При отдельной проверке API намеренно задан неверный путь probe. За короткий таймаут Kubernetes не зарегистрировал ревизию для `rollout undo`, после восстановления пути API вернулся в состояние 2/2. [Манифесты](../reports/kubernetes_validation.txt) · [Откат frontend](../reports/kubernetes_frontend_rollback.txt) · [Проба API](../reports/kubernetes_rollback.txt)
 - Prometheus обработал метрики двух pod API. Alertmanager получил правило `CreditQaTest`. Loki вернул записи фактических предсказаний через Ingress. Evidently сравнил reference и current. ROC-AUC current равен 0.76984, PSI вероятности — 0.00730. [Проверка мониторинга](../reports/monitoring_validation.json) · [Отчёт Evidently](../reports/evidently_summary.json)
 - В штатном сценарии lifecycle сохранил кандидата в отдельной версии и оставил v1 champion. В отрицательном сценарии кандидат обучался одну эпоху на сокращённой исторической выборке UCI с добавлением recent train. Кандидат не прошёл проверки на fixed validation и recent holdout. [Штатный запуск](../reports/retraining_uci.json) · [Отказ quality gate](../reports/retraining_gate.json)
-- Для DAG выполнен ручной `airflow dags test` в Kind. Проверен результат в S3 и сохранены строки запуска pod и результата quality gate. Для образа 3.4.0 проверены `airflow db migrate`, список DAG без ошибок импорта и рендер Helm chart 1.22.0. [Выполнение DAG](../reports/airflow_run.txt) · [Манифест кандидата](../reports/airflow_retraining.json)
-- В Airflow проверены фактические версии `linux-libc-dev`, `libzstd1`, `libpcre2`, `urllib3`, `msgpack` и `dnspython`. В их числе `linux-libc-dev` 6.12.118 и `urllib3` 2.8.0, хотя в отчёте сканера фигурировали 6.12.115 и 2.7.0. До сверки инвентаризации срабатывания остаются блокером поставки. [Trivy](../reports/trivy_validation.json)
+- Для DAG выполнен ручной `airflow dags test` в Kind. Проверен результат в S3 и сохранены строки запуска pod и результата quality gate. Airflow 3.4.0 прошёл проверку миграции, запуска LocalExecutor со StatsD, импорта DAG и выполнения по расписанию. [Выполнение DAG](../reports/airflow_run.txt) · [Манифест кандидата](../reports/airflow_retraining.json)
+- В образе Airflow сверены 94 фрагмента инвентаря базового слоя с обновлённой базой `dpkg`. После проверки дубликаты удалены. Обе копии установщика pip удаляются после установки и проверки зависимостей DAG. Trivy 0.77.0 просканировал системные и прикладные зависимости итогового образа. [Trivy](../reports/trivy_validation.json)
 
 - Для trainer проверены запуск DVC с UID хоста, полный цикл на UCI и финальная проверка экспортированных ONNX-артефактов внутри Linux arm64. [DVC в trainer](../reports/trainer_dvc.txt)

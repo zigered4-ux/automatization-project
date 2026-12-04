@@ -1,0 +1,39 @@
+{
+  "run_url": "https://github.com/zigered4-ux/automatization-project/actions/runs/47372885550",
+  "commit": "06931cf16dd7207290727a10b5e0276b328833a5",
+  "status": "success",
+  "jobs": {
+    "test": "success",
+    "build": "success",
+    "deploy-staging": "skipped",
+    "deploy-production": "skipped"
+  },
+  "images": {
+    "api": {
+      "reference": "ghcr.io/zigered4-ux/automatization-project-api:06931cf16dd7207290727a10b5e0276b328833a5",
+      "digest": "sha256:8ed48e039bd00c6919ab2259ea83ccb6c2fe4350aa8407b0680db93d30397fa7",
+      "anonymous_manifest_check": "PASSED"
+    },
+    "frontend": {
+      "reference": "ghcr.io/zigered4-ux/automatization-project-frontend:06931cf16dd7207290727a10b5e0276b328833a5",
+      "digest": "sha256:765d1a244b1aecdd11c293c7f879b5129ea029564b653ae446c009f6f9dab71a",
+      "anonymous_manifest_check": "PASSED"
+    },
+    "trainer": {
+      "reference": "ghcr.io/zigered4-ux/automatization-project-trainer:06931cf16dd7207290727a10b5e0276b328833a5",
+      "digest": "sha256:3f2c9a57aab55fca4cd0c55942b40c72bfa580e22b6dac90b4568f0c518601c7",
+      "anonymous_manifest_check": "PASSED"
+    },
+    "airflow": {
+      "reference": "ghcr.io/zigered4-ux/automatization-project-airflow:06931cf16dd7207290727a10b5e0276b328833a5",
+      "digest": "sha256:b38479d685273321b74b8cb78bd05d852eae9000375901cb599032bc015c2a31",
+      "anonymous_manifest_check": "PASSED"
+    }
+  },
+  "security": {
+    "scanner_version": "0.77.0",
+    "fixable_high_critical_findings_per_image": 0,
+    "repository_secret_scan_passed": true,
+    "image_vulnerability_gate_passed": true
+  }
+}

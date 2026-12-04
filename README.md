@@ -225,7 +225,7 @@ CHECK_MONITORING=1 bash scripts/ci/deploy.sh staging
 
 ### 5.3 CI/CD
 
-PR в `main` запускает тесты, Terraform validate, рендер Kustomize, DVC pipeline, сборку, smoke и сканирование. Успешная проверка `main` публикует образы в GHCR с тегом SHA коммита. Для облачного деплоя используется ручной запуск workflow с `deploy_cloud=true`. Production запускается после успешного staging. [GitHub Actions](https://github.com/zigered4-ux/automatization-project/actions/workflows/ci-cd.yml)
+PR в `main` запускает тесты, Terraform validate, рендер Kustomize, DVC pipeline, сборку, smoke и сканирование. Успешная проверка `main` публикует образы в GHCR с тегом SHA коммита. Для облачного деплоя используется ручной запуск workflow с `deploy_cloud=true`. Production запускается после успешного staging. [Успешный прогон GitHub Actions](https://github.com/zigered4-ux/automatization-project/actions/runs/47372885550) · [Образы и дайджесты GHCR](reports/github_actions.json)
 
 Настройки репозитория:
 
@@ -256,10 +256,12 @@ helm upgrade --install airflow apache-airflow/airflow --version 1.22.0 -n airflo
   --set defaultAirflowTag="${AIRFLOW_IMAGE##*:}" \
   --set registry.secretName=regcred \
   --set-string 'env[0].name=AIRFLOW_VAR_CREDIT_TRAINER_IMAGE' \
-  --set-string "env[0].value=$TRAINER_IMAGE" --wait --timeout 20m
+  --set-string "env[0].value=$TRAINER_IMAGE" --timeout 20m
+kubectl -n airflow rollout status statefulset/airflow-scheduler --timeout=10m
+kubectl -n airflow rollout status deployment/airflow-dag-processor --timeout=10m
 ```
 
-Установка требует совместимого Airflow 3 chart; перед применением проверьте `helm show values apache-airflow/airflow` и `helm template`. При обновлении trainer image обновить Airflow variable через Helm/интерфейс Airflow. Проверка DAG: `kubectl -n airflow exec statefulset/airflow-scheduler -c scheduler -- airflow dags list` (название ресурса сверить через `kubectl -n airflow get pods`), затем unpause/trigger DAG через UI. Не меняйте manifest вручную параллельно с задачей retrain. Для настоящего production — внешняя PostgreSQL, secrets backend, долговременное хранение логов Airflow.
+Chart 1.22.0 требует Helm 3.19 или новее. Миграция базы выполняется через Helm hook. Готовность scheduler и DAG processor проверяется после завершения hook. Перед применением проверьте `helm show values apache-airflow/airflow` и `helm template`. При обновлении trainer image обновите Airflow variable через Helm или интерфейс Airflow. Проверить регистрацию DAG можно через `kubectl -n airflow exec statefulset/airflow-scheduler -c scheduler -- airflow dags list`, а включить расписание через интерфейс Airflow. Для production используйте внешнюю PostgreSQL, secrets backend и долговременное хранение логов Airflow. [Документация Helm hooks](https://helm.sh/docs/topics/charts_hooks/) · [Airflow Helm chart 1.22.0](https://airflow.apache.org/docs/helm-chart/stable/release_notes.html)
 
 ## 6. Monitoring и A/B
 
@@ -325,8 +327,9 @@ INT8 уменьшил размер ONNX на 39.0% для v1 и на 54.8% дл�
 - [Kubernetes pods](docs/screenshots/kubernetes-pods.png)
 - [Регистрация Airflow DAG в CLI](docs/screenshots/airflow-dag.png)
 - [Выполнение Airflow DAG и quality gate](docs/screenshots/airflow-dag-run.png)
+- [Успешный прогон GitHub Actions](docs/screenshots/github-actions.png)
 
-Для CUDA-замеров и облачного плана требуется целевой стенд с NVIDIA и доступом к Yandex Cloud. Статусы GitHub Actions, GHCR и сканирования образов собраны в итоговом отчёте. [Итоговая проверка](docs/VALIDATION.md)
+Для CUDA-замеров нужен стенд с NVIDIA GPU. Для `terraform plan` и облачного развёртывания нужен доступ к Yandex Cloud. Статусы GitHub Actions, GHCR и сканирования образов собраны в итоговом отчёте. [Итоговая проверка](docs/VALIDATION.md)
 
 ## Источники
 
