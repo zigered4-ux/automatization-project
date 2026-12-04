@@ -1,0 +1,57 @@
+stages:
+  prepare:
+    cmd: python -m credit_scoring.data --source ${source} --seed ${seed}
+    deps:
+      - credit_scoring/data.py
+      - credit_scoring/common.py
+      - requirements-training.txt
+      - requirements-serving.txt
+    params:
+      - source
+      - seed
+    outs:
+      - data/processed
+  train:
+    cmd: python -m credit_scoring.train --epochs ${epochs}
+    deps:
+      - credit_scoring/train.py
+      - credit_scoring/model.py
+      - credit_scoring/data.py
+      - credit_scoring/common.py
+      - requirements-training.txt
+      - requirements-serving.txt
+      - data/processed
+      - requirements.txt
+    params:
+      - epochs
+    outs:
+      - models/registry
+  export:
+    cmd: python -m credit_scoring.export --registry models/registry --validation data/processed/validation.csv --test data/processed/test.csv --output-registry models/serving
+    deps:
+      - models/registry
+      - data/processed/validation.csv
+      - data/processed/test.csv
+      - requirements-serving.txt
+      - requirements-training.txt
+      - credit_scoring/export.py
+      - credit_scoring/model.py
+      - credit_scoring/train.py
+      - credit_scoring/common.py
+    outs:
+      - models/serving
+  benchmark:
+    cmd: python -m credit_scoring.benchmark --model models/serving/versions/v1
+    deps:
+      - credit_scoring/benchmark.py
+      - credit_scoring/export.py
+      - credit_scoring/model.py
+      - models/serving
+      - data/processed/test.csv
+      - requirements.txt
+      - requirements-serving.txt
+    outs:
+      - reports/benchmark.json:
+          cache: false
+      - reports/benchmark.csv:
+          cache: false

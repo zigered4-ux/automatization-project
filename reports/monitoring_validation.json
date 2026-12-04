@@ -1,0 +1,26 @@
+{
+  "prometheus": {
+    "sampled_api_targets": 2,
+    "healthy_api_targets": 2
+  },
+  "alertmanager": {
+    "alert": "CreditQaTest",
+    "state": "active",
+    "receiver": "local"
+  },
+  "evidently": {
+    "method": "evidently",
+    "current_auc": 0.7702729171055929,
+    "prediction_psi": 0.008756666239145318
+  },
+  "loki": {
+    "prediction_lines": 12,
+    "query": "{namespace=\"credit\",container=\"api\"} |= \"prediction\""
+  },
+  "pushgateway": {
+    "metric": "credit_monitor_current_auc",
+    "samples": [
+      0.7702729171055929
+    ]
+  }
+}

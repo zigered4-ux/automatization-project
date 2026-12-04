@@ -1,0 +1,20 @@
+{
+  "http_status": {
+    "frontend": 200,
+    "frontend_schema": 200,
+    "swagger": 200,
+    "live": 200,
+    "ready": 200,
+    "missing_key": 401,
+    "incorrect_key": 401,
+    "non_ascii_key": 401,
+    "malformed_json": 422,
+    "missing_feature": 422
+  },
+  "a_b_1000_keys": {
+    "champion": 497,
+    "challenger": 503
+  },
+  "deterministic_assignment": true,
+  "serving_engine": "ONNX Runtime, CPU"
+}

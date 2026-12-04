@@ -1,0 +1,173 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pushgateway
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pushgateway
+  template:
+    metadata:
+      labels:
+        app: pushgateway
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pushgateway
+          image: prom/pushgateway:v1.11.1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 9091
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pushgateway
+  namespace: monitoring
+  labels:
+    app: pushgateway
+spec:
+  selector:
+    app: pushgateway
+  ports:
+    - name: http
+      port: 9091
+      targetPort: http
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: credit-api
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [credit]
+  selector:
+    matchLabels:
+      app: credit-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pushgateway
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: pushgateway
+  endpoints:
+    - port: http
+      interval: 30s
+      honorLabels: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: credit-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: credit-api
+      rules:
+        - alert: CreditApiUnavailable
+          expr: absent(up{namespace="credit",service="credit-api"} == 1)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No healthy API scrape targets
+            runbook: docs/RUNBOOK.md#api
+        - alert: CreditApiErrorRate
+          expr: (sum(rate(credit_http_requests_total{status=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(credit_http_requests_total[5m])), 0.001) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: More than 5 percent server errors
+            runbook: docs/RUNBOOK.md#api
+        - alert: CreditApiLatency
+          expr: histogram_quantile(0.95, sum by (le) (rate(credit_http_request_duration_seconds_bucket[5m]))) > 0.25
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: API p95 latency above 250 ms
+            runbook: docs/RUNBOOK.md#latency
+        - alert: CreditPodRestart
+          expr: sum(increase(kube_pod_container_status_restarts_total{namespace="credit"}[15m])) > 3
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Multiple credit workload container restarts
+            runbook: docs/RUNBOOK.md#api
+    - name: credit-model
+      rules:
+        - alert: CreditDataDrift
+          expr: credit_monitor_data_drift == 1
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Significant input data drift detected
+            runbook: docs/RUNBOOK.md#drift
+        - alert: CreditPerformanceDecay
+          expr: credit_monitor_performance_decay == 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: AUC or calibration quality decreased
+            runbook: docs/RUNBOOK.md#drift
+        - alert: CreditConceptDriftSignal
+          expr: credit_monitor_concept_drift_signal == 1
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Default rate within score bins changed
+            runbook: docs/RUNBOOK.md#drift
+        - alert: CreditLabelsUnavailable
+          expr: credit_monitor_labels_available == 0
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: Insufficient labels for performance monitoring
+            runbook: docs/RUNBOOK.md#drift
+        - alert: CreditDriftReportStale
+          expr: (time() - push_time_seconds{job="credit-drift"} > 28800) or absent(push_time_seconds{job="credit-drift"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: No fresh drift report for eight hours
+            runbook: docs/RUNBOOK.md#drift

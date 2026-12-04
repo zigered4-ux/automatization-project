@@ -1,0 +1,3 @@
+source: uci
+seed: 42
+epochs: 20

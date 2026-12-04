@@ -1,0 +1,29 @@
+[
+  {
+    "concurrency": 1,
+    "requests": 200,
+    "successful": 200,
+    "error_rate": 0.0,
+    "requests_per_second": 230.8192119858731,
+    "p50_ms": 3.839541459456086,
+    "p95_ms": 7.984291948378078
+  },
+  {
+    "concurrency": 8,
+    "requests": 200,
+    "successful": 200,
+    "error_rate": 0.0,
+    "requests_per_second": 541.355133526459,
+    "p50_ms": 12.650853837840259,
+    "p95_ms": 27.524680644273754
+  },
+  {
+    "concurrency": 32,
+    "requests": 200,
+    "successful": 200,
+    "error_rate": 0.0,
+    "requests_per_second": 178.55219165783043,
+    "p50_ms": 100.86839587893337,
+    "p95_ms": 474.31572328787286
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "secrets-final": {
+    "findings": 0
+  },
+  "iac-final": {
+    "findings": 0
+  },
+  "backend": {
+    "image": "credit-final-backend:final",
+    "status": "PASSED",
+    "fixable_high_critical_findings": 0,
+    "unique_advisories": 0,
+    "packages": {},
+    "scanner_version": "0.64.1"
+  },
+  "frontend": {
+    "image": "credit-final-frontend:secure",
+    "status": "PASSED",
+    "fixable_high_critical_findings": 0,
+    "unique_advisories": 0,
+    "packages": {},
+    "scanner_version": "0.64.1"
+  },
+  "trainer": {
+    "image": "credit-final-trainer:secure",
+    "status": "PASSED",
+    "fixable_high_critical_findings": 0,
+    "unique_advisories": 0,
+    "packages": {},
+    "scanner_version": "0.64.1"
+  },
+  "airflow": {
+    "image": "credit-final-airflow:security-hotfix",
+    "status": "FAILED",
+    "fixable_high_critical_findings": 85,
+    "unique_advisories": 84,
+    "packages": {
+      "libzstd1": 1,
+      "linux-libc-dev": 77,
+      "zlib1g": 1,
+      "zlib1g-dev": 1,
+      "msgpack": 2,
+      "setuptools": 1,
+      "urllib3": 2
+    },
+    "inventory_check": {
+      "linux-libc-dev": "6.12.118-1+deb13u0+dhi0",
+      "libzstd1": "1.5.7+dfsg-1+deb13u1+dhi0",
+      "libpcre2-8-0": "10.46-1~deb13u3+dhi0",
+      "urllib3": "2.8.0",
+      "msgpack": "1.2.4",
+      "dnspython": "2.9.2"
+    },
+    "scanner_version": "0.77.0",
+    "workflow_scan_exit_code_on_findings": 1
+  }
+}

@@ -1,0 +1,13 @@
+Полный DVC pipeline в credit-final-trainer:qa (Linux arm64, UID хоста)
+Running stage 'prepare':
+Running stage 'train':
+Running stage 'export':
+Running stage 'benchmark':
+Data and pipelines are up to date.
+
+DVC на итоговых зависимостях в credit-final-trainer:checked (с подготовленными UCI CSV)
+Running stage 'train':
+Running stage 'export':
+Running stage 'benchmark':
+
+Проверка PyTorch ↔ ONNX FP32/INT8 на validation и test завершилась с кодом 0.

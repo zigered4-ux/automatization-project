@@ -1,0 +1,14 @@
+$ airflow dags list --local -o json   (Airflow 3.4.0)
+[
+  {
+    "dag_id": "credit_scoring_retraining",
+    "fileloc": "/opt/airflow/dags/retraining_dag.py",
+    "owners": "ml-team",
+    "is_paused": null,
+    "bundle_name": null,
+    "bundle_version": null
+  }
+]
+
+$ airflow dags list-import-errors --local -o json
+[]

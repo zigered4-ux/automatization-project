@@ -1,0 +1,120 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "",
+  "torch": "2.10.0+cpu",
+  "gpu": null,
+  "model": {
+    "version": "v1",
+    "features": [
+      "LIMIT_BAL",
+      "SEX",
+      "EDUCATION",
+      "MARRIAGE",
+      "AGE",
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6",
+      "BILL_AMT1",
+      "BILL_AMT2",
+      "BILL_AMT3",
+      "BILL_AMT4",
+      "BILL_AMT5",
+      "BILL_AMT6",
+      "PAY_AMT1",
+      "PAY_AMT2",
+      "PAY_AMT3",
+      "PAY_AMT4",
+      "PAY_AMT5",
+      "PAY_AMT6"
+    ],
+    "hidden": 64,
+    "source": "synthetic",
+    "seed": 42,
+    "epochs": 20,
+    "train_rows": 3600,
+    "validation_roc_auc": 0.7901037509976057,
+    "test_metrics": {
+      "roc_auc": 0.7675559240347438,
+      "pr_auc": 0.42748640483303624,
+      "precision": 0.5161290322580645,
+      "recall": 0.1787709497206704,
+      "f1": 0.26556016597510373,
+      "brier": 0.13612030446529388
+    }
+  },
+  "skipped": [
+    "PyTorch CUDA: unavailable",
+    "ONNX benchmark explicitly disabled"
+  ],
+  "results": [
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 1,
+      "engine": "pytorch_fp32",
+      "batch": 1,
+      "repeats": 200,
+      "p50_ms": 0.03148299998656512,
+      "p95_ms": 0.040811399983908724,
+      "rows_per_second": 29959.2344698555
+    },
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 1,
+      "engine": "pytorch_fp32",
+      "batch": 32,
+      "repeats": 200,
+      "p50_ms": 0.03592399997387474,
+      "p95_ms": 0.05668145003312474,
+      "rows_per_second": 836099.2104714866
+    },
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 1,
+      "engine": "pytorch_fp32",
+      "batch": 256,
+      "repeats": 200,
+      "p50_ms": 0.05740149998700872,
+      "p95_ms": 0.08311719999767316,
+      "rows_per_second": 4084805.6717959773
+    },
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 2,
+      "engine": "pytorch_fp32",
+      "batch": 1,
+      "repeats": 200,
+      "p50_ms": 0.031326999987868476,
+      "p95_ms": 0.05359454999336321,
+      "rows_per_second": 29251.13296860781
+    },
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 2,
+      "engine": "pytorch_fp32",
+      "batch": 32,
+      "repeats": 200,
+      "p50_ms": 0.037426500000492524,
+      "p95_ms": 0.08104305000813383,
+      "rows_per_second": 738570.2503385565
+    },
+    {
+      "instance": "sandbox-cpu",
+      "device": "cpu",
+      "threads": 2,
+      "engine": "pytorch_fp32",
+      "batch": 256,
+      "repeats": 200,
+      "p50_ms": 0.05593399998815585,
+      "p95_ms": 0.08819630002392378,
+      "rows_per_second": 4119223.1916713547
+    }
+  ]
+}

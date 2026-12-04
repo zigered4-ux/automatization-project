@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: ConfigMap
+      name: credit-settings
+    patch: |-
+      - op: replace
+        path: /data/APP_ENV
+        value: production
+  - target:
+      kind: Deployment
+      name: credit-api
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: credit-api
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+  - target:
+      kind: PodDisruptionBudget
+      name: credit-api
+    patch: |-
+      - op: replace
+        path: /spec/minAvailable
+        value: 2

@@ -1,0 +1,16 @@
+alertmanager:
+  alertmanagerSpec:
+    secrets: [credit-alert-webhook]
+  config:
+    route:
+      receiver: operations
+      group_by: [alertname, namespace]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+    receivers:
+      - name: "null"
+      - name: operations
+        webhook_configs:
+          - url_file: /etc/alertmanager/secrets/credit-alert-webhook/url
+            send_resolved: true

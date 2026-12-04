@@ -1,0 +1,165 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m credit_scoring.data --source uci --seed 42
+    deps:
+    - path: credit_scoring/common.py
+      hash: md5
+      md5: e833509946257eefbd6b10e361e2a1fe
+      size: 2290
+    - path: credit_scoring/data.py
+      hash: md5
+      md5: f91cba7c0cad220688dce65ea49c5a9c
+      size: 4954
+    - path: requirements-serving.txt
+      hash: md5
+      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
+      size: 108
+    - path: requirements-training.txt
+      hash: md5
+      md5: 2b70e6508c322feec2bf4cccb233bf10
+      size: 182
+    params:
+      params.yaml:
+        seed: 42
+        source: uci
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: ca5b37dfd8f98fa8cdd3220eb47f2d67.dir
+      size: 2879890
+      nfiles: 6
+  train:
+    cmd: python -m credit_scoring.train --epochs 20
+    deps:
+    - path: credit_scoring/common.py
+      hash: md5
+      md5: e833509946257eefbd6b10e361e2a1fe
+      size: 2290
+    - path: credit_scoring/data.py
+      hash: md5
+      md5: f91cba7c0cad220688dce65ea49c5a9c
+      size: 4954
+    - path: credit_scoring/model.py
+      hash: md5
+      md5: 98895798c6b4c8368e62f12745ac481f
+      size: 1351
+    - path: credit_scoring/train.py
+      hash: md5
+      md5: e7e08324fc4850ca536d42189963c1a6
+      size: 4414
+    - path: data/processed
+      hash: md5
+      md5: ca5b37dfd8f98fa8cdd3220eb47f2d67.dir
+      size: 2879890
+      nfiles: 6
+    - path: requirements-serving.txt
+      hash: md5
+      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
+      size: 108
+    - path: requirements-training.txt
+      hash: md5
+      md5: 2b70e6508c322feec2bf4cccb233bf10
+      size: 182
+    - path: requirements.txt
+      hash: md5
+      md5: 285809376b3375b68af34e81a87cd0a8
+      size: 43
+    params:
+      params.yaml:
+        epochs: 20
+    outs:
+    - path: models/registry
+      hash: md5
+      md5: a2f9a844cbcb13367dc67118d94f8a84.dir
+      size: 55323
+      nfiles: 7
+  export:
+    cmd: python -m credit_scoring.export --registry models/registry --validation
+      data/processed/validation.csv --test data/processed/test.csv 
+      --output-registry models/serving
+    deps:
+    - path: credit_scoring/common.py
+      hash: md5
+      md5: e833509946257eefbd6b10e361e2a1fe
+      size: 2290
+    - path: credit_scoring/export.py
+      hash: md5
+      md5: ec7f1ba3aa941bdeaf53fe69ca767d85
+      size: 5188
+    - path: credit_scoring/model.py
+      hash: md5
+      md5: 98895798c6b4c8368e62f12745ac481f
+      size: 1351
+    - path: credit_scoring/train.py
+      hash: md5
+      md5: e7e08324fc4850ca536d42189963c1a6
+      size: 4414
+    - path: data/processed/test.csv
+      hash: md5
+      md5: ef8e5c8c76ec50a9ea199b9a2696d0ba
+      size: 404016
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 937af05ca03adfa647989e93a197b3aa
+      size: 405085
+    - path: models/registry
+      hash: md5
+      md5: a2f9a844cbcb13367dc67118d94f8a84.dir
+      size: 55323
+      nfiles: 7
+    - path: requirements-serving.txt
+      hash: md5
+      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
+      size: 108
+    - path: requirements-training.txt
+      hash: md5
+      md5: 2b70e6508c322feec2bf4cccb233bf10
+      size: 182
+    outs:
+    - path: models/serving
+      hash: md5
+      md5: a0dde558d2e2cb142b753e519a1c569d.dir
+      size: 128978
+      nfiles: 13
+  benchmark:
+    cmd: python -m credit_scoring.benchmark --model models/serving/versions/v1
+    deps:
+    - path: credit_scoring/benchmark.py
+      hash: md5
+      md5: 8e04ceb10d122ed1f2132838ef2a24ee
+      size: 5866
+    - path: credit_scoring/export.py
+      hash: md5
+      md5: ec7f1ba3aa941bdeaf53fe69ca767d85
+      size: 5188
+    - path: credit_scoring/model.py
+      hash: md5
+      md5: 98895798c6b4c8368e62f12745ac481f
+      size: 1351
+    - path: data/processed/test.csv
+      hash: md5
+      md5: ef8e5c8c76ec50a9ea199b9a2696d0ba
+      size: 404016
+    - path: models/serving
+      hash: md5
+      md5: a0dde558d2e2cb142b753e519a1c569d.dir
+      size: 128978
+      nfiles: 13
+    - path: requirements-serving.txt
+      hash: md5
+      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
+      size: 108
+    - path: requirements.txt
+      hash: md5
+      md5: 285809376b3375b68af34e81a87cd0a8
+      size: 43
+    outs:
+    - path: reports/benchmark.csv
+      hash: md5
+      md5: 4a0354ec82762b18444717ec0419c708
+      size: 2427
+    - path: reports/benchmark.json
+      hash: md5
+      md5: faebb2c77cb8e0c1954aa40cf5118e6d
+      size: 11294

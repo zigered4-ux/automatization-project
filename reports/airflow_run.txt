@@ -1,0 +1,6 @@
+Airflow CLI, Kind integration run
+
+45:2026-12-03T17:10:20.494844Z [info     ] Building pod credit-retraining-3xojn04g with labels: {'dag_id': 'credit_scoring_retraining', 'task_id': 'monitor_train_validate_publish', 'run_id': 'manual__2026-12-03T171000.7211680000-6e5b54752', 'kubernetes_pod_operator': 'True', 'try_number': '1'} [airflow.task.operators.airflow.providers.cncf.kubernetes.operators.pod.KubernetesPodOperator] loc=pod.py:1407
+57:2026-12-03T17:13:22.407850Z [info     ] [base]   "status": "accepted", [airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager] loc=pod_manager.py:446
+107:2026-12-03T17:15:16.749559Z [info     ] Marking run <DagRun credit_scoring_retraining @ 2026-12-03 00:00:00+00:00: manual__2026-12-03T17:10:00.721168+00:00, state:running, queued_at: None. run_type: manual> successful [airflow.models.dagrun.DagRun] loc=dagrun.py:1205
+108:2026-12-03T17:15:16.752787Z [info     ] DagRun Finished: dag_id=credit_scoring_retraining, logical_date=2026-12-03 00:00:00+00:00, run_id=manual__2026-12-03T17:10:00.721168+00:00, run_start_date=2026-12-03 00:00:00+00:00, run_end_date=2026-12-03 17:15:16.750549+00:00, run_duration=62116.750549, state=success, run_type=manual, data_interval_start=2026-12-03 00:00:00+00:00, data_interval_end=2026-12-03 00:00:00+00:00, [airflow.models.dagrun.DagRun] loc=dagrun.py:1275

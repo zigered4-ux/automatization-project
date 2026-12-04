@@ -1,0 +1,6 @@
+........sss                                                              [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_core.py:112: could not import 'onnx': No module named 'onnx'
+SKIPPED [1] tests/test_core.py:125: could not import 'evidently': No module named 'evidently'
+SKIPPED [1] tests/test_core.py:135: could not import 'onnx': No module named 'onnx'
+8 passed, 3 skipped in 3.74s

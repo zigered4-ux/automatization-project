@@ -1,0 +1,57 @@
+{
+  "scenario": "one epoch with 1% of historical train from UCI plus recent training subset; isolated registry",
+  "evaluation": {
+    "version": "v-48a12fd5f17952b88cd7",
+    "status": "rejected",
+    "fixed_validation": {
+      "champion": {
+        "roc_auc": 0.774463810816984,
+        "pr_auc": 0.5450787825587255,
+        "precision": 0.6234375,
+        "recall": 0.4014084507042254,
+        "f1": 0.4883720930232558,
+        "accuracy": 0.8142222222222222,
+        "brier": 0.1367604430730214
+      },
+      "candidate": {
+        "roc_auc": 0.3716606541703157,
+        "pr_auc": 0.18236854652472298,
+        "precision": 0.1761045426260112,
+        "recall": 0.5694164989939637,
+        "f1": 0.26901140684410646,
+        "accuracy": 0.3164444444444444,
+        "brier": 0.25801587194522985
+      },
+      "accepted": false
+    },
+    "recent_holdout": {
+      "champion": {
+        "roc_auc": 0.7689976873001371,
+        "pr_auc": 0.5653060590481808,
+        "precision": 0.7310924369747899,
+        "recall": 0.4371859296482412,
+        "f1": 0.5471698113207547,
+        "accuracy": 0.840531561461794,
+        "brier": 0.1329964698626019
+      },
+      "candidate": {
+        "roc_auc": 0.39363008222932844,
+        "pr_auc": 0.20925409349599244,
+        "precision": 0.17096774193548386,
+        "recall": 0.5326633165829145,
+        "f1": 0.2588522588522589,
+        "accuracy": 0.327796234772979,
+        "brier": 0.25715889311981427
+      },
+      "accepted": false
+    },
+    "current_sha256": "6ef0d33772e5eed166afae6b3cdea7fa5dd7bc840d2e3087d8084509e376d036"
+  },
+  "published": false,
+  "manifest": {
+    "champion": "v1",
+    "challenger": "v2",
+    "challenger_percent": 0,
+    "last_evaluated_sha256": "6ef0d33772e5eed166afae6b3cdea7fa5dd7bc840d2e3087d8084509e376d036"
+  }
+}

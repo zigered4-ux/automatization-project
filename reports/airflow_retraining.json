@@ -1,0 +1,58 @@
+{
+  "airflow": "3.1.8",
+  "run_mode": "airflow dags test on Kind",
+  "operator": "KubernetesPodOperator",
+  "quality_gate": {
+    "version": "v-48a12fd5f17952b88cd7",
+    "status": "accepted",
+    "fixed_validation": {
+      "champion": {
+        "roc_auc": 0.774216175547294,
+        "pr_auc": 0.5452031300570684,
+        "precision": 0.628125,
+        "recall": 0.4044265593561368,
+        "f1": 0.4920440636474908,
+        "accuracy": 0.8155555555555556,
+        "brier": 0.13664781340984528
+      },
+      "candidate": {
+        "roc_auc": 0.7724086963308661,
+        "pr_auc": 0.5422805074010694,
+        "precision": 0.6580756013745704,
+        "recall": 0.3853118712273642,
+        "f1": 0.4860406091370558,
+        "accuracy": 0.82,
+        "brier": 0.13630909119735715
+      },
+      "accepted": true
+    },
+    "recent_holdout": {
+      "champion": {
+        "roc_auc": 0.7695722932846047,
+        "pr_auc": 0.5689854191791485,
+        "precision": 0.7142857142857143,
+        "recall": 0.4271356783919598,
+        "f1": 0.5345911949685535,
+        "accuracy": 0.8361018826135105,
+        "brier": 0.1329182682038645
+      },
+      "candidate": {
+        "roc_auc": 0.7629875228414802,
+        "pr_auc": 0.5625274940480386,
+        "precision": 0.7692307692307693,
+        "recall": 0.4020100502512563,
+        "f1": 0.528052805280528,
+        "accuracy": 0.8416389811738649,
+        "brier": 0.13285005458731272
+      },
+      "accepted": true
+    },
+    "current_sha256": "6ef0d33772e5eed166afae6b3cdea7fa5dd7bc840d2e3087d8084509e376d036"
+  },
+  "manifest": {
+    "champion": "v1",
+    "challenger": "v-48a12fd5f17952b88cd7",
+    "challenger_percent": 0,
+    "last_evaluated_sha256": "6ef0d33772e5eed166afae6b3cdea7fa5dd7bc840d2e3087d8084509e376d036"
+  }
+}

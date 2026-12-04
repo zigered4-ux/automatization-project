@@ -1,0 +1,29 @@
+$ terraform fmt -check -recursive
+
+$ terraform -chdir=bootstrap validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=environments/staging validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=environments/production validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=modules/network validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=modules/kubernetes validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=modules/storage validate
+Success! The configuration is valid.
+
+
+$ terraform -chdir=modules/monitoring validate
+Success! The configuration is valid.
+

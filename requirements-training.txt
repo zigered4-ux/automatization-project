@@ -1,0 +1,11 @@
+-r requirements-serving.txt
+pandas==2.2.3
+scikit-learn==1.5.2
+onnx==1.21.0
+ml-dtypes==0.5.4
+xlrd==2.0.1
+evidently==0.6.7
+dvc[s3]==3.59.2
+pathspec==0.12.1
+httpx==0.28.1
+pytest==8.3.5

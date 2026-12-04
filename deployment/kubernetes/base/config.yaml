@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: credit-settings
+data:
+  APP_ENV: staging
+  MODEL_ENGINE: onnx
+  MODEL_THREADS: "1"
+  REGISTRY_REFRESH_SECONDS: "60"
+  S3_ENDPOINT_URL: https://storage.yandexcloud.net
+  AWS_DEFAULT_REGION: ru-central1
+  PUSHGATEWAY_URL: http://pushgateway.monitoring.svc.cluster.local:9091

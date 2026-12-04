@@ -1,0 +1,209 @@
+name: Credit scoring CI/CD
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: credit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-training.txt
+      - run: |
+          python -c 'import torch, onnx, onnxruntime, evidently, dvc'
+          python -m pytest -q
+          python -m compileall -q credit_scoring scripts
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.5'
+      - run: |
+          terraform -chdir=infrastructure fmt -check -recursive
+          for dir in infrastructure/bootstrap infrastructure/environments/{staging,production} infrastructure/modules/{network,kubernetes,storage,monitoring}; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+      - uses: helm/kind-action@v1
+      - name: Kubernetes manifest validation
+        run: |
+          kubectl create namespace credit
+          for environment in staging production; do
+            kubectl kustomize "deployment/kubernetes/overlays/$environment" | kubectl apply --dry-run=server --validate=strict -f -
+          done
+          kubectl apply --dry-run=server --validate=strict -f deployment/kubernetes/airflow-rbac.yaml
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api: ${{ steps.images.outputs.api }}
+      frontend: ${{ steps.images.outputs.frontend }}
+      trainer: ${{ steps.images.outputs.trainer }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-training.txt
+      - name: Reproduce ML pipeline (UCI)
+        run: |
+          dvc repro
+          python -m credit_scoring.export --registry models/serving --validate-only --test data/processed/test.csv
+      - name: Push versioned artifacts to DVC remote
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DVC_REMOTE_URL != ''
+        env:
+          DVC_REMOTE_URL: ${{ vars.DVC_REMOTE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.DVC_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DVC_SECRET_ACCESS_KEY }}
+        run: |
+          dvc remote add --local -d cloud "$DVC_REMOTE_URL"
+          dvc remote modify --local cloud endpointurl https://storage.yandexcloud.net
+          dvc push
+      - id: images
+        shell: bash
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "api=$repo-api:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "frontend=$repo-frontend:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "trainer=$repo-trainer:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "airflow=$repo-airflow:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Build images
+        env:
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          FRONTEND_IMAGE: ${{ steps.images.outputs.frontend }}
+          TRAINER_IMAGE: ${{ steps.images.outputs.trainer }}
+          AIRFLOW_IMAGE: ${{ steps.images.outputs.airflow }}
+        run: |
+          docker build -f deployment/docker/backend.Dockerfile -t "$API_IMAGE" .
+          docker build -f deployment/docker/frontend.Dockerfile -t "$FRONTEND_IMAGE" .
+          docker build -f deployment/docker/trainer.Dockerfile -t "$TRAINER_IMAGE" .
+          docker build -f deployment/docker/airflow.Dockerfile -t "$AIRFLOW_IMAGE" .
+      - name: Test built API
+        env:
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          API_KEY: ci-test-key
+        run: |
+          docker run --rm -d --name credit-smoke -e API_KEY -p 127.0.0.1:8000:8000 "$API_IMAGE"
+          trap 'docker logs credit-smoke; docker stop credit-smoke' EXIT
+          bash scripts/ci/smoke.sh
+      - name: Check trainer and Airflow images
+        env:
+          TRAINER_IMAGE: ${{ steps.images.outputs.trainer }}
+          AIRFLOW_IMAGE: ${{ steps.images.outputs.airflow }}
+        run: |
+          docker run --rm "$TRAINER_IMAGE" sh -ec 'git init -q && dvc status'
+          docker run --rm -e AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT=90 "$AIRFLOW_IMAGE" bash -ec '
+            airflow db migrate
+            airflow dags list --local -o json | python -c "import json, sys; assert any(d[\"dag_id\"] == \"credit_scoring_retraining\" for d in json.load(sys.stdin))"
+            airflow dags list-import-errors --local -o json | python -c "import json, sys; assert json.load(sys.stdin) == []"'
+      - name: Scan repository for leaked credentials
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.64.1 fs --scanners secret --exit-code 1 /repo
+      - name: IaC security report
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.64.1 config --exit-code 0 --severity HIGH,CRITICAL --format json /repo > /tmp/iac-security.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iac-security-report
+          path: /tmp/iac-security.json
+      - name: Scan runtime images
+        env:
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          FRONTEND_IMAGE: ${{ steps.images.outputs.frontend }}
+          TRAINER_IMAGE: ${{ steps.images.outputs.trainer }}
+          AIRFLOW_IMAGE: ${{ steps.images.outputs.airflow }}
+        run: |
+          cache=$(mktemp -d)
+          result=0
+          for image in "$API_IMAGE" "$FRONTEND_IMAGE" "$TRAINER_IMAGE" "$AIRFLOW_IMAGE"; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$cache:/root/.cache/trivy" \
+              aquasec/trivy:0.64.1 image --timeout 15m --scanners vuln --ignore-unfixed --exit-code 1 --severity HIGH,CRITICAL "$image" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: credit-model-and-benchmarks
+          path: |
+            dvc.lock
+            models/serving/
+            data/processed/
+            reports/benchmark.*
+          retention-days: 14
+      - uses: docker/login-action@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish immutable commit-tagged images
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          FRONTEND_IMAGE: ${{ steps.images.outputs.frontend }}
+          TRAINER_IMAGE: ${{ steps.images.outputs.trainer }}
+          AIRFLOW_IMAGE: ${{ steps.images.outputs.airflow }}
+        run: |
+          docker push "$API_IMAGE"
+          docker push "$FRONTEND_IMAGE"
+          docker push "$TRAINER_IMAGE"
+          docker push "$AIRFLOW_IMAGE"
+  deploy-staging:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_DEPLOY == 'true'
+    needs: build
+    runs-on: [self-hosted, credit-deploy]
+    environment: staging
+    env:
+      API_IMAGE: ${{ needs.build.outputs.api }}
+      FRONTEND_IMAGE: ${{ needs.build.outputs.frontend }}
+      TRAINER_IMAGE: ${{ needs.build.outputs.trainer }}
+      STORAGE_URI: ${{ vars.STORAGE_URI }}
+      INGRESS_HOST: ${{ vars.INGRESS_HOST }}
+      API_KEY: ${{ secrets.API_KEY }}
+      KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy and monitor staging
+        run: |
+          export KUBECONFIG=$(mktemp)
+          chmod 600 "$KUBECONFIG"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBECONFIG_B64" | base64 -d > "$KUBECONFIG"
+          CHECK_MONITORING=1 bash scripts/ci/deploy.sh staging
+  deploy-production:
+    needs: [build, deploy-staging]
+    runs-on: [self-hosted, credit-deploy]
+    environment: production
+    env:
+      API_IMAGE: ${{ needs.build.outputs.api }}
+      FRONTEND_IMAGE: ${{ needs.build.outputs.frontend }}
+      TRAINER_IMAGE: ${{ needs.build.outputs.trainer }}
+      STORAGE_URI: ${{ vars.STORAGE_URI }}
+      INGRESS_HOST: ${{ vars.INGRESS_HOST }}
+      API_KEY: ${{ secrets.API_KEY }}
+      KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy and monitor production
+        run: |
+          export KUBECONFIG=$(mktemp)
+          chmod 600 "$KUBECONFIG"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBECONFIG_B64" | base64 -d > "$KUBECONFIG"
+          CHECK_MONITORING=1 bash scripts/ci/deploy.sh production

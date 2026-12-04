@@ -1,0 +1,5 @@
+deployment "credit-api" successfully rolled out
+deployment.apps/credit-api patched
+Waiting for deployment spec update to be observed...
+error: timed out waiting for the condition
+error: no rollout history found for deployment "credit-api"

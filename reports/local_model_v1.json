@@ -1,0 +1,42 @@
+{
+  "version": "v1",
+  "features": [
+    "LIMIT_BAL",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "hidden": 64,
+  "source": "synthetic",
+  "seed": 42,
+  "epochs": 20,
+  "train_rows": 3600,
+  "validation_roc_auc": 0.7901037509976057,
+  "test_metrics": {
+    "roc_auc": 0.7675559240347438,
+    "pr_auc": 0.42748640483303624,
+    "precision": 0.5161290322580645,
+    "recall": 0.1787709497206704,
+    "f1": 0.26556016597510373,
+    "brier": 0.13612030446529388
+  }
+}

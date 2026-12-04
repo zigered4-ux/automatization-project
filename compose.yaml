@@ -1,0 +1,34 @@
+services:
+  credit-api:
+    build:
+      context: .
+      dockerfile: deployment/docker/backend.Dockerfile
+    environment:
+      REGISTRY_URI: /runtime/registry
+      API_KEY: ${API_KEY:-demo-key}
+      APP_ENV: staging
+    volumes:
+      - ./runtime:/runtime:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    build:
+      context: .
+      dockerfile: deployment/docker/frontend.Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - credit-api
+  trainer:
+    profiles: [jobs]
+    build:
+      context: .
+      dockerfile: deployment/docker/trainer.Dockerfile
+    user: "${LOCAL_UID:-10001}:${LOCAL_GID:-10001}"
+    environment:
+      STORAGE_URI: /runtime
+      HOME: /tmp
+      USER: app
+    volumes:
+      - ./runtime:/runtime
+      - ./reports:/app/reports

@@ -1,0 +1,13 @@
+{
+  "source": "synthetic",
+  "seed": 42,
+  "rows": 6000,
+  "splits": {
+    "train": 3600,
+    "validation": 900,
+    "test": 900,
+    "reference": 2000,
+    "current": 600
+  },
+  "default_rate": 0.19933333333333333
+}

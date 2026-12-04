@@ -1,0 +1,18 @@
+executor: LocalExecutor
+airflowVersion: "3.4.0"
+defaultAirflowTag: "3.4.0"
+# Demo metadata DB; use external managed PostgreSQL for real deployment.
+postgresql:
+  enabled: true
+redis:
+  enabled: false
+scheduler:
+  serviceAccount:
+    create: true
+    name: airflow-scheduler
+  replicas: 1
+dags:
+  persistence:
+    enabled: false
+  gitSync:
+    enabled: false
