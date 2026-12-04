@@ -92,4 +92,4 @@ python -m credit_scoring.benchmark --model models/serving/versions/v1 --instance
 python -m scripts.load_test --url http://127.0.0.1:8000/api/predict
 ```
 
-Для CUDA на Linux AMD64 используйте `deployment/docker/gpu-benchmark.Dockerfile` и `deployment/kubernetes/benchmark-gpu.yaml`. GPU-образ устанавливает зависимости в виртуальное окружение и использует PyTorch из базового образа. Перед запуском в Kubernetes проверьте ресурс `nvidia.com/gpu` на узле. Модуль синхронизирует PyTorch и отключает CPU fallback в CUDA-сессии ONNX. Если сессия CUDA не запускается, в отчёте сохраняется причина пропуска.
+Для CUDA на Linux AMD64 используйте `deployment/docker/gpu-benchmark.Dockerfile` и `deployment/kubernetes/benchmark-gpu.yaml`. GPU-образ устанавливает зависимости в виртуальное окружение. PyTorch и библиотеки CUDA берутся из базового образа и доступны ONNX Runtime. Перед запуском в Kubernetes проверьте ресурс `nvidia.com/gpu` на узле. Модуль синхронизирует PyTorch и отключает CPU fallback в CUDA-сессии ONNX. Если сессия CUDA не запускается, в отчёте сохраняется причина пропуска.
