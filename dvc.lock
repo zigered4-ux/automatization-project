@@ -13,8 +13,8 @@ stages:
       size: 4954
     - path: requirements-serving.txt
       hash: md5
-      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
-      size: 108
+      md5: 91abb82eacf7e4bc096ec484a4b76fe8
+      size: 134
     - path: requirements-training.txt
       hash: md5
       md5: 2b70e6508c322feec2bf4cccb233bf10
@@ -55,8 +55,8 @@ stages:
       nfiles: 6
     - path: requirements-serving.txt
       hash: md5
-      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
-      size: 108
+      md5: 91abb82eacf7e4bc096ec484a4b76fe8
+      size: 134
     - path: requirements-training.txt
       hash: md5
       md5: 2b70e6508c322feec2bf4cccb233bf10
@@ -110,8 +110,8 @@ stages:
       nfiles: 7
     - path: requirements-serving.txt
       hash: md5
-      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
-      size: 108
+      md5: 91abb82eacf7e4bc096ec484a4b76fe8
+      size: 134
     - path: requirements-training.txt
       hash: md5
       md5: 2b70e6508c322feec2bf4cccb233bf10
@@ -148,8 +148,8 @@ stages:
       nfiles: 13
     - path: requirements-serving.txt
       hash: md5
-      md5: e5e39b58a94d3a4d98f1dffffc7ca2c6
-      size: 108
+      md5: 91abb82eacf7e4bc096ec484a4b76fe8
+      size: 134
     - path: requirements.txt
       hash: md5
       md5: 285809376b3375b68af34e81a87cd0a8

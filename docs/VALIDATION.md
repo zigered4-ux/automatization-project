@@ -48,6 +48,7 @@
 - Образ Airflow включает StatsD для метрик Helm. Таймаут запроса worker к Execution API увеличен до 60 с после того, как первый запрос на локальном стенде занял около 40 с. [Параметр Airflow](https://airflow.apache.org/docs/apache-airflow/stable/configurations-ref.html#execution-api-timeout)
 - Backend, trainer и Airflow получили обновление OpenSSL 3.5.10 из Debian Security. [Бюллетень DSA-6682-1](https://security-tracker.debian.org/tracker/DSA-6682-1)
 - Для GPU-образа зафиксирован ONNX Runtime GPU 1.20.2, доступный для Linux AMD64. С этой версией выполнены все шесть CUDA-замеров. [Пакет PyPI](https://pypi.org/project/onnxruntime-gpu/1.20.2/)
+- Для FastAPI 0.165.0 зафиксирован OpenTelemetry API 1.45.3. После появления версии 1.46.0 в GitHub Actions изменившаяся сигнатура `get_logger` вызывала ошибки в запросах к API.
 
 ## Изменённые файлы
 
